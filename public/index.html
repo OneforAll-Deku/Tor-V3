@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="TorV3 — Anonymous file sharing over Tor. No accounts, no logs, no IP addresses. Open source and self-hostable.">
+  <title>TorV3 — Anonymous File Sharing over Tor</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/favicon-512.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap wrap--wide header-inner">
+    <a href="/" class="logo">
+      <span class="logo-dot"></span>TorV3
+    </a>
+    <nav class="site-nav">
+      <a href="#how"    class="nav-link">How it works</a>
+      <a href="#deploy" class="btn btn-primary btn-sm">Deploy →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ── Hero ──────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="wrap">
+
+    <h1 class="hero-title fade-up in">
+      Anonymous file sharing<br>
+      over <em>Tor</em>. Zero trace.
+    </h1>
+
+    <p class="hero-sub fade-up in">
+      No accounts. No logs. No IP addresses.<br>
+      Files auto-expire. Works only via Tor Browser.
+    </p>
+
+    <div class="hero-actions fade-up in">
+      <a href="#deploy" class="btn btn-primary btn-lg">Deploy your own →</a>
+      <a href="#how"    class="btn btn-ghost  btn-lg">How it works</a>
+    </div>
+
+    <div class="hero-props fade-up in">
+      <span>bcrypt passwords</span>
+      <span>burn after read</span>
+      <span>auto-expiry</span>
+      <span>self-hostable</span>
+      <span>open source</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── How it works ──────────────────────────────────────────────────────── -->
+<section class="l-section" id="how">
+  <div class="wrap wrap--wide">
+    <p class="section-label fade-up">Process</p>
+    <p class="section-heading fade-up">How it works</p>
+
+    <div class="steps fade-up">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon">&#128193;</div>
+        <h3>Upload</h3>
+        <p>Drop your file. Set expiry and an optional password. Stays anonymous — no account needed.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon">&#128279;</div>
+        <h3>Get a link</h3>
+        <p>You receive a unique <code>.onion</code> URL tied only to your file. Copy it in one click.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-icon">&#128229;</div>
+        <h3>Share</h3>
+        <p>Send the link. Your recipient opens it in <strong>Tor Browser</strong> and downloads instantly.</p>
+      </div>
+    </div>
+
+    <div class="tor-note fade-up">
+      <span>&#128712;</span>
+      <span>
+        Recipients need <a href="https://www.torproject.org/download/" target="_blank" rel="noopener">Tor Browser</a>
+        to open <code>.onion</code> links &mdash; free, takes under a minute to install.
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Capabilities ──────────────────────────────────────────────────────── -->
+<section class="l-section">
+  <div class="wrap wrap--wide">
+    <p class="section-label fade-up">Why TorV3</p>
+    <p class="section-heading fade-up">Built for privacy</p>
+
+    <div class="caps">
+      <div class="cap fade-up">
+        <span class="cap-title"><span class="cap-dot cap-dot--violet"></span>Zero identity</span>
+        <span class="cap-desc">No account, email, or phone. Upload and vanish completely.</span>
+      </div>
+      <div class="cap fade-up">
+        <span class="cap-title"><span class="cap-dot cap-dot--blue"></span>Password lock</span>
+        <span class="cap-desc">Files protected with bcrypt — only the recipient can unlock.</span>
+      </div>
+      <div class="cap fade-up">
+        <span class="cap-title"><span class="cap-dot cap-dot--red"></span>Burn after read</span>
+        <span class="cap-desc">File is permanently deleted the moment it's downloaded once.</span>
+      </div>
+      <div class="cap fade-up">
+        <span class="cap-title"><span class="cap-dot cap-dot--amber"></span>Auto-expiry</span>
+        <span class="cap-desc">Choose 1 h · 24 h · 7 d · 30 d. Expired files are swept hourly.</span>
+      </div>
+      <div class="cap fade-up">
+        <span class="cap-title"><span class="cap-dot cap-dot--green"></span>Tor encrypted</span>
+        <span class="cap-desc">All traffic travels through the Tor network. No clearnet exposure.</span>
+      </div>
+      <div class="cap fade-up">
+        <span class="cap-title"><span class="cap-dot"></span>No logs</span>
+        <span class="cap-desc">Access logs are disabled at the server level. IPs are never seen.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Product separator ─────────────────────────────────────────────────── -->
+<div class="product-break">
+  <div class="wrap wrap--wide">
+    <div class="product-break-inner">
+      <div class="product-break-line"></div>
+      <span class="product-break-label">Open Source</span>
+      <div class="product-break-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Deploy section ────────────────────────────────────────────────────── -->
+<section class="l-section product-section" id="deploy">
+  <div class="wrap wrap--wide">
+    <p class="section-label section-label--violet fade-up">Self-host</p>
+    <p class="section-heading fade-up">Run your own .onion node</p>
+
+    <div class="product-layout fade-up">
+
+      <div class="product-copy">
+        <p class="product-desc">
+          TorV3 is fully open source. Deploy it on your own hardware — a laptop, a Raspberry Pi, or a VPS.
+          Your Tor hidden service, your encryption keys, nobody else in the loop.
+        </p>
+        <div class="product-actions">
+          <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="btn btn-violet">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            View on GitHub
+          </a>
+          <span class="product-mit">MIT License · Free forever</span>
+        </div>
+      </div>
+
+      <div class="product-terminal">
+        <div class="term-bar">
+          <div class="term-dots">
+            <span class="term-dot term-dot--red"></span>
+            <span class="term-dot term-dot--amber"></span>
+            <span class="term-dot term-dot--green"></span>
+          </div>
+          <span class="term-title">bash</span>
+        </div>
+        <div class="term-body">
+          <div class="term-line"><span class="term-ps">$</span><span class="term-cmd"> git clone github.com/you/torv3</span></div>
+          <div class="term-line"><span class="term-ps">$</span><span class="term-cmd"> cp .env.example .env</span></div>
+          <div class="term-line"><span class="term-ps">$</span><span class="term-cmd"> docker compose up -d</span></div>
+          <div class="term-line term-out">✓ Tor hidden service started</div>
+          <div class="term-line term-comment"># .onion address in tor/hostname</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="deploy-grid fade-up">
+      <div class="deploy-card">
+        <span class="deploy-icon">&#128187;</span>
+        <strong>Local PC</strong>
+        <p>Runs behind your existing connection. Zero server cost. Great for quick shares.</p>
+      </div>
+      <div class="deploy-card">
+        <span class="deploy-icon">&#127827;</span>
+        <strong>Raspberry Pi</strong>
+        <p>Always-on home node. Tiny power draw, permanent .onion address.</p>
+      </div>
+      <div class="deploy-card">
+        <span class="deploy-icon">&#9729;&#65039;</span>
+        <strong>VPS</strong>
+        <p>Any Linux server. Docker + Tor running in under five minutes.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────────────────────────── -->
+<section class="cta-strip">
+  <div class="wrap fade-up">
+    <h2>Ready to share securely?</h2>
+    <p>Self-host your own instance in minutes. Fully open source.</p>
+    <a href="https://github.com/" class="btn btn-primary btn-lg" target="_blank" rel="noopener">View on GitHub →</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    TorV3 &middot; No logs &middot; No tracking &middot; Tor v3 hidden service &middot;
+    <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* ── Scroll-entrance ──────────────────────────────────────────────────────── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+/* ── Smooth SVG cursor with spring physics + velocity rotation ────────────── */
+(function () {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '24'); svg.setAttribute('height', '24');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none');
+  svg.setAttribute('class', 'sc');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', 'M0 0 L0 18 L6 13 L10 22 L13 21 L9 12 L17 12 Z');
+  p.setAttribute('fill', '#09090b'); p.setAttribute('stroke', '#ffffff');
+  p.setAttribute('stroke-width', '1.5'); p.setAttribute('stroke-linejoin', 'round');
+  p.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(p); document.body.appendChild(svg);
+  let mx=0,my=0,cx=0,cy=0,vx=0,vy=0,angle=0,started=false;
+  const K=0.14,D=0.78;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!started){cx=mx;cy=my;started=true;}svg.style.opacity='1';});
+  document.addEventListener('mouseleave',()=>{svg.style.opacity='0';});
+  document.addEventListener('mouseenter',()=>{svg.style.opacity='1';});
+  (function tick(){
+    vx+=(mx-cx)*K;vy+=(my-cy)*K;vx*=D;vy*=D;cx+=vx;cy+=vy;
+    const sp=Math.sqrt(vx*vx+vy*vy);
+    if(sp>0.3){const t=Math.atan2(vy,vx)*(180/Math.PI)+135;angle+=(((t-angle)%360+540)%360-180)*0.2;}
+    else{angle+=(0-angle)*0.08;}
+    svg.style.transform=`translate(${cx}px,${cy}px) rotate(${angle}deg)`;
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+
+</body>
+</html>

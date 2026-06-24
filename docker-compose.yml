@@ -1,0 +1,59 @@
+version: '3.8'
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  TorV3 — Anonymous File Sharing over Tor
+#
+#  Usage:
+#    cp .env.example .env    # then edit .env
+#    docker compose up -d
+#    docker compose logs tor  # to get your .onion address
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Flask web application ──────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    volumes:
+      - app_data:/app/data          # persistent file storage
+    environment:
+      SECRET_KEY:     ${SECRET_KEY:-change_this_in_env_file}
+      MAX_FILE_MB:    ${MAX_FILE_MB:-100}
+      EXPIRY_HOURS:   ${EXPIRY_HOURS:-168}
+      SITE_NAME:      ${SITE_NAME:-TorV3}
+      ONION_ADDRESS:  ${ONION_ADDRESS:-}
+      DATA_DIR:       /app/data
+    networks:
+      onion_net:
+        ipv4_address: 172.20.0.2    # fixed IP used in tor/torrc
+    ports:
+      - "127.0.0.1:5000:5000"   # local browser testing only
+
+  # ── Tor hidden service ─────────────────────────────────────────────────────
+  tor:
+    build:
+      context: ./tor
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    volumes:
+      - tor_data:/var/lib/tor       # persists your .onion private key
+    depends_on:
+      - app
+    networks:
+      onion_net:
+        ipv4_address: 172.20.0.3
+
+# ─────────────────────────────────────────────────────────────────────────────
+networks:
+  onion_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
+volumes:
+  app_data:   # uploaded files
+  tor_data:   # tor keys + hostname file

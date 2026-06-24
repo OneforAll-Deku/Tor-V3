@@ -1,0 +1,13 @@
+# Tor configuration for Docker deployment
+# The hidden service will connect to the app container at 172.20.0.2:5000
+
+SocksPort 0
+Log notice stdout
+DataDirectory /var/lib/tor
+
+# Hidden Service — exposes the Flask app on port 80 (.onion)
+HiddenServiceDir /var/lib/tor/hidden_service
+HiddenServicePort 80 172.20.0.2:5000
+
+# (Optional) restrict to v3 onion services only
+HiddenServiceVersion 3

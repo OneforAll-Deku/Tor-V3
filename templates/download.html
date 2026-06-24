@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Download — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+<div class="page-card">
+
+  <h1 class="page-card-title">Download file</h1>
+
+  <div class="meta-table">
+    <div class="meta-row">
+      <span class="meta-key">File</span>
+      <span class="meta-val">{{ meta.name }}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-key">Size</span>
+      <span class="meta-val">{{ human_size(meta.size) }}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-key">Expires</span>
+      <span class="meta-val">{{ meta.expiry_label }}</span>
+    </div>
+    {% if meta.burn %}
+    <div class="meta-row">
+      <span class="meta-key">Mode</span>
+      <span class="meta-val warn">&#128293; Deleted after this download</span>
+    </div>
+    {% endif %}
+    {% if pw_required %}
+    <div class="meta-row">
+      <span class="meta-key">Protection</span>
+      <span class="meta-val">&#128274; Password required</span>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if error %}
+    <p class="form-error">{{ error }}</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('file_page', fid=fid) }}">
+    {% if pw_required %}
+    <div class="field" style="margin-bottom:1rem;">
+      <label class="field-label" for="pw">Password</label>
+      <input type="password" name="password" id="pw"
+             placeholder="Enter password" required autofocus autocomplete="current-password">
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">&#8595; Download</button>
+  </form>
+
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <!-- SVG favicon scales perfectly at any tab/dock size -->
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <!-- PNG fallbacks for browsers that don't support SVG favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
+  <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='favicon-512.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- Alpine.js — self-hosted, no CDN -->
+  <script defer src="{{ url_for('static', filename='alpinejs.min.js') }}"></script>
+</head>
+<body>
+
+<header>
+  <div class="wrap wrap--wide header-inner">
+    <a href="{{ url_for('index') }}" class="logo">
+      <span class="logo-dot"></span>{{ site_name }}
+    </a>
+    <nav class="site-nav">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="{{ url_for('upload') }}" class="btn btn-primary btn-sm">Upload →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      <div class="wrap">
+        <div class="flash">{% for m in msgs %}{{ m }}{% endfor %}</div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <div class="wrap">
+    {{ site_name }} &middot; No logs &middot; No tracking &middot; Tor v3 hidden service
+  </div>
+</footer>
+
+<script>
+/* Scroll-entrance via Intersection Observer */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+/* ── Smooth cursor — SVG arrow, spring position + velocity-based rotation ────
+   Fine-pointer only (mouse/trackpad). Touch screens are skipped.
+
+   Key design:
+   • SVG tip is exactly at (0,0) — the element's top-left corner
+   • transform-origin: 0 0  →  rotations pivot on the tip, not the centre
+   • transform: translate(cx,cy) rotate(angle)
+       CSS applies right-to-left: rotate first (tip stays at 0,0),
+       then translate moves the tip to the cursor position.
+   • Rotation angle = atan2(vy,vx)·(180/π) + 135
+       +135° because the arrow's default orientation is NW (upper-left).
+       Moving right  → 0°+135 = 135° CW from NW = East  ✓
+       Moving down   → 90°+135 = 225° CW from NW = South ✓
+       Moving up-left→ –135°+135 = 0° → stays NW (natural resting pose) ✓
+────────────────────────────────────────────────────────────────────────────── */
+(function () {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* Build SVG cursor — classic arrow, tip exactly at (0,0) in SVG space */
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width',   '24');
+  svg.setAttribute('height',  '24');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill',    'none');
+  svg.setAttribute('class',   'sc');   /* setAttribute — not .className, which is SVGAnimatedString */
+
+  const p = document.createElementNS(NS, 'path');
+  /* Arrow body: tip (0,0) → shaft down → notch → tail → arm → diagonal close */
+  p.setAttribute('d', 'M0 0 L0 18 L6 13 L10 22 L13 21 L9 12 L17 12 Z');
+  p.setAttribute('fill',             '#09090b');
+  p.setAttribute('stroke',           '#ffffff');
+  p.setAttribute('stroke-width',     '1.5');
+  p.setAttribute('stroke-linejoin',  'round');
+  p.setAttribute('stroke-linecap',   'round');
+  svg.appendChild(p);
+  document.body.appendChild(svg);
+
+  let mx = 0, my = 0;   /* mouse target  */
+  let cx = 0, cy = 0;   /* spring pos    */
+  let vx = 0, vy = 0;   /* spring vel    */
+  let angle = 0;         /* current rotation (degrees) */
+  let started = false;
+
+  const K = 0.14, D = 0.78;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (!started) { cx = mx; cy = my; started = true; }  /* snap on first move */
+    svg.style.opacity = '1';
+  });
+  document.addEventListener('mouseleave', () => { svg.style.opacity = '0'; });
+  document.addEventListener('mouseenter', () => { svg.style.opacity = '1'; });
+
+  (function tick() {
+    vx += (mx - cx) * K;  vy += (my - cy) * K;
+    vx *= D;               vy *= D;
+    cx += vx;              cy += vy;
+
+    const speed = Math.sqrt(vx * vx + vy * vy);
+    if (speed > 0.3) {
+      const target = Math.atan2(vy, vx) * (180 / Math.PI) + 135;
+      /* shortest-path delta avoids spinning past ±180° */
+      const delta = ((target - angle) % 360 + 540) % 360 - 180;
+      angle += delta * 0.2;
+    } else {
+      angle += (0 - angle) * 0.08;   /* drift back to NW when idle */
+    }
+
+    /* rotate first (tip stays at origin), then translate tip to (cx,cy) */
+    svg.style.transform = `translate(${cx}px,${cy}px) rotate(${angle}deg)`;
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

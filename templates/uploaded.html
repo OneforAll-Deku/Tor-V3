@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Uploaded — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+<div class="page-card"
+     x-data="{ copied: false, url: '{{ share_url }}' }">
+
+  <h1 class="page-card-title">
+    <span class="status-dot"></span>File uploaded
+  </h1>
+
+  <div class="meta-table">
+    <div class="meta-row">
+      <span class="meta-key">File</span>
+      <span class="meta-val">{{ name }}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-key">Size</span>
+      <span class="meta-val">{{ size }}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-key">Expires</span>
+      <span class="meta-val">{{ expiry_label }}</span>
+    </div>
+    {% if burn %}
+    <div class="meta-row">
+      <span class="meta-key">Mode</span>
+      <span class="meta-val warn">&#128293; Burn after read — deleted on first download</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="share-block">
+    <p class="share-label">Share link</p>
+    <div class="share-row">
+      <input class="share-input" type="text" :value="url" readonly
+             @click="$el.select()">
+      <button class="btn btn-ghost btn-sm"
+              @click="navigator.clipboard.writeText(url).then(() => { copied = true; setTimeout(() => copied = false, 2000) })"
+              x-text="copied ? 'Copied ✓' : 'Copy'">
+        Copy
+      </button>
+    </div>
+  </div>
+
+  {% if onion %}
+  <p style="font-size:0.75rem;color:var(--muted);margin-bottom:1.25rem;">
+    Access via Tor Browser:
+    <code>http://{{ onion }}/{{ fid }}</code>
+  </p>
+  {% endif %}
+
+  <a href="{{ url_for('upload') }}" class="btn btn-ghost">← Upload another</a>
+
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Upload — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+<div class="form-card"
+     x-data="{
+       file: null, dragging: false, uploading: false, pct: 0,
+       onFile(e) { this.file = e.target.files[0] || null; },
+       onDrop(e) {
+         this.dragging = false;
+         const f = e.dataTransfer.files[0];
+         if (f) { this.file = f; this.$refs.input.files = e.dataTransfer.files; }
+       },
+       fmt(n) {
+         const u = ['B','KB','MB','GB'];
+         let i = 0;
+         while (n >= 1024 && i < u.length-1) { n /= 1024; i++; }
+         return n.toFixed(1) + ' ' + u[i];
+       },
+       submit() {
+         if (!this.file || this.uploading) return;
+         const fd = new FormData(this.$refs.form);
+         const xhr = new XMLHttpRequest();
+         this.uploading = true; this.pct = 0;
+         xhr.upload.addEventListener('progress', e => {
+           if (e.lengthComputable) this.pct = Math.round(e.loaded / e.total * 100);
+         });
+         xhr.addEventListener('load', () => {
+           document.open(); document.write(xhr.responseText); document.close();
+         });
+         xhr.addEventListener('error', () => { this.uploading = false; });
+         xhr.open('POST', '{{ url_for('upload') }}');
+         xhr.send(fd);
+       }
+     }">
+
+  <h1 class="form-title">Upload a file</h1>
+  <p class="form-sub">Anonymous &middot; Encrypted &middot; Tor-only</p>
+
+  <form x-ref="form" @submit.prevent="submit" method="post"
+        action="{{ url_for('upload') }}" enctype="multipart/form-data">
+
+    <!-- Drop zone -->
+    <div class="drop"
+         :data-over="dragging || undefined"
+         :data-filled="file || undefined"
+         @dragover.prevent="dragging = true"
+         @dragleave.prevent="dragging = false"
+         @drop.prevent="onDrop($event)"
+         @click="$refs.input.click()">
+
+      <input type="file" name="file" x-ref="input" @change="onFile($event)"
+             style="display:none" required>
+
+      <template x-if="!file">
+        <div>
+          <div class="drop-icon">&#128193;</div>
+          <p class="drop-hint">Drop file here, or <span>click to browse</span></p>
+        </div>
+      </template>
+      <template x-if="file">
+        <div>
+          <p class="drop-file" x-text="file.name"></p>
+          <p class="drop-meta" x-text="fmt(file.size)"></p>
+        </div>
+      </template>
+    </div>
+
+    <!-- Fields -->
+    <div class="field">
+      <label class="field-label" for="expiry">Expires after</label>
+      <select name="expiry" id="expiry">
+        {% for key, (label, _) in expiry_options.items() %}
+          <option value="{{ key }}"{% if key == default_expiry %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="pw">
+        Password <span class="field-optional">optional</span>
+      </label>
+      <input type="password" name="password" id="pw"
+             placeholder="Leave blank for none" autocomplete="new-password">
+    </div>
+
+    <div class="field">
+      <span class="field-label">Options</span>
+      <label class="checkbox-row">
+        <input type="checkbox" name="burn" value="1">
+        Delete after first download
+      </label>
+    </div>
+
+    <!-- Progress (only while uploading) -->
+    <div x-show="uploading" x-cloak>
+      <div class="prog"><div class="prog-bar" :style="`width:${pct}%`"></div></div>
+      <p class="prog-label" x-text="`Uploading… ${pct}%`"></p>
+    </div>
+
+    <!-- Submit row -->
+    <div class="form-foot">
+      <button type="submit" class="btn btn-primary"
+              :disabled="!file || uploading"
+              x-text="uploading ? 'Uploading…' : 'Upload →'">
+        Upload →
+      </button>
+      <span class="form-limit">Max {{ max_mb }} MB</span>
+    </div>
+
+  </form>
+</div>
+</div>
+{% endblock %}
