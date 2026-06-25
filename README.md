@@ -4,6 +4,8 @@ Anonymous file sharing hosted as a Tor v3 hidden service. No accounts, no
 IP logs, no tracking. Files auto-expire. Optional password protection and
 burn-after-read.
 
+![TorV3 Screenshot](public/screenshot.png)
+
 ---
 
 ## Features
