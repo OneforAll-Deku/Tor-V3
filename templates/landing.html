@@ -22,6 +22,130 @@
       <a href="#how" class="btn btn-ghost btn-lg">How it works</a>
     </div>
 
+    <!-- ── Interactive Hero Dropzone ───────────────────────────────────────── -->
+    <div class="hero-dropzone fade-up in"
+         :class="{ 'drag-active': dragging }"
+         x-data="{
+           file: null, dragging: false, uploading: false, pct: 0,
+           password: '', expiry: '{{ default_expiry }}', burn: false,
+           onFile(e) {
+             const f = e.target.files[0];
+             if (f) {
+               if (f.size > {{ max_mb }} * 1024 * 1024) {
+                 alert('File exceeds the maximum size limit of {{ max_mb }} MB.');
+                 e.target.value = '';
+                 this.file = null;
+                 return;
+               }
+               this.file = f;
+             } else {
+               this.file = null;
+             }
+           },
+           onDrop(e) {
+             this.dragging = false;
+             const f = e.dataTransfer.files[0];
+             if (f) {
+               if (f.size > {{ max_mb }} * 1024 * 1024) {
+                 alert('File exceeds the maximum size limit of {{ max_mb }} MB.');
+                 return;
+               }
+               this.file = f;
+             }
+           },
+           fmt(n) {
+             const u = ['B','KB','MB','GB'];
+             let i = 0;
+             while (n >= 1024 && i < u.length-1) { n /= 1024; i++; }
+             return n.toFixed(1) + ' ' + u[i];
+           },
+           submit() {
+             if (!this.file || this.uploading) return;
+             const fd = new FormData();
+             fd.append('file', this.file);
+             fd.append('expiry', this.expiry);
+             if (this.password) fd.append('password', this.password);
+             if (this.burn) fd.append('burn', '1');
+
+             const xhr = new XMLHttpRequest();
+             this.uploading = true; this.pct = 0;
+             xhr.upload.addEventListener('progress', e => {
+               if (e.lengthComputable) this.pct = Math.round(e.loaded / e.total * 100);
+             });
+             xhr.addEventListener('load', () => {
+               document.open(); document.write(xhr.responseText); document.close();
+             });
+             xhr.addEventListener('error', () => { this.uploading = false; });
+             xhr.open('POST', '{{ url_for('upload') }}');
+             xhr.send(fd);
+           }
+         }"
+         @dragover.prevent="dragging = true"
+         @dragleave.prevent="dragging = false"
+         @drop.prevent="onDrop($event)">
+
+      <template x-if="!file">
+        <div class="hero-dropzone-inner" @click="$refs.fileInput.click()">
+          <input type="file" x-ref="fileInput" @change="onFile($event)" style="display:none">
+          
+          <div class="hero-dropzone-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="width: 24px; height: 24px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5h10.5a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0016.5 4.5H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+          </div>
+
+          <p class="hero-dropzone-text" x-text="dragging ? 'Drop to stage file safely' : 'Drag & drop a file to preview hidden upload'"></p>
+          <p class="hero-dropzone-subtext mt-1">Files up to {{ max_mb }} MB never leave your local Tor instance.</p>
+        </div>
+      </template>
+
+      <template x-if="file">
+        <div class="hero-dropzone-staged" @click.stop>
+          <div class="staged-file-info">
+            <div class="staged-icon">&#128196;</div>
+            <div class="staged-details">
+              <p class="staged-name" x-text="file.name"></p>
+              <p class="staged-size" x-text="fmt(file.size)"></p>
+            </div>
+            <button type="button" class="staged-remove-btn" @click="file = null">&times;</button>
+          </div>
+
+          <div class="staged-options">
+            <div class="staged-field">
+              <label for="hero-expiry">Expires after</label>
+              <select id="hero-expiry" x-model="expiry">
+                {% for key, (label, _) in expiry_options.items() %}
+                  <option value="{{ key }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="staged-field">
+              <label for="hero-pw">Password <span class="field-optional">optional</span></label>
+              <input type="password" id="hero-pw" x-model="password" placeholder="Leave blank for none" autocomplete="new-password">
+            </div>
+
+            <div class="staged-field checkbox-field">
+              <label class="checkbox-row">
+                <input type="checkbox" x-model="burn">
+                Delete after first download
+              </label>
+            </div>
+          </div>
+
+          <div class="staged-progress" x-show="uploading" x-cloak>
+            <div class="prog"><div class="prog-bar" :style="`width:${pct}%`"></div></div>
+            <p class="prog-label" x-text="`Uploading… ${pct}%`"></p>
+          </div>
+
+          <div class="staged-actions">
+            <button type="button" class="btn btn-primary" :disabled="uploading" @click="submit" x-text="uploading ? 'Uploading…' : 'Upload File →'"></button>
+            <button type="button" class="btn btn-ghost" :disabled="uploading" @click="file = null">Cancel</button>
+          </div>
+        </div>
+      </template>
+    </div>
+
     <div class="hero-props fade-up in">
       <span>bcrypt passwords</span>
       <span>burn after read</span>

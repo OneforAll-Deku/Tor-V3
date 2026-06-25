@@ -106,7 +106,13 @@ threading.Thread(target=_cleanup_loop, daemon=True).start()
 
 @app.route("/")
 def index():
-    return render_template("landing.html", site_name=SITE_NAME)
+    return render_template(
+        "landing.html",
+        expiry_options=EXPIRY_OPTIONS,
+        default_expiry=str(DEFAULT_EXPIRY_H),
+        max_mb=MAX_FILE_MB,
+        site_name=SITE_NAME,
+    )
 
 
 @app.route("/upload", methods=["GET", "POST"])
@@ -284,7 +290,7 @@ def set_security_headers(resp):
         "Referrer-Policy": "no-referrer",
         "Content-Security-Policy": (
             "default-src 'self'; style-src 'self' 'unsafe-inline';"
-            " script-src 'self' 'unsafe-inline'"
+            " script-src 'self' 'unsafe-inline' 'unsafe-eval'"
         ),
         "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
     })
@@ -292,4 +298,5 @@ def set_security_headers(resp):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5001))
+    app.run(host="127.0.0.1", port=port, debug=False)
